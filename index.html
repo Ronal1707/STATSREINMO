@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>RE Inmobiliaria — Resumen Ejecutivo 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<style>
+:root{
+  --or:#F37122; --nv:#0B1A2B; --bg:#F4F6F9;
+  --g100:#EFF1F5; --g200:#DDE1E9; --g400:#9AA3B2; --g600:#64748B; --g800:#334155;
+  --ig:#E1306C; --fb:#1877F2; --tt:#111111; --gr:#10B981;
+  --r:14px; --sh:0 2px 8px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.04);
+  --font:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{font-family:var(--font);background:var(--bg);color:var(--nv);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+
+/* ── HEADER ── */
+.top-bar{background:var(--nv);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:200;box-shadow:0 2px 16px rgba(0,0,0,.25)}
+.logo{font-size:16px;font-weight:800;color:#fff;letter-spacing:-.3px;white-space:nowrap}
+.logo em{color:var(--or);font-style:normal}
+.logo-sub{font-size:11px;font-weight:400;color:rgba(255,255,255,.3)}
+.conn-dot{width:8px;height:8px;border-radius:50%;background:#6B7280;display:inline-block;margin-right:6px;transition:background .3s;flex-shrink:0}
+.conn-dot.ok{background:#10B981;box-shadow:0 0 0 3px rgba(16,185,129,.22)}
+.conn-dot.err{background:#EF4444}
+.conn-label{font-size:11px;color:rgba(255,255,255,.5);font-weight:600;white-space:nowrap}
+
+/* ── PERÍODO ── */
+.period-bar{background:#fff;border-bottom:1px solid var(--g200);padding:8px 24px;display:flex;flex-direction:column;gap:8px;position:sticky;top:52px;z-index:100}
+.period-row1{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.period-row1::-webkit-scrollbar{display:none}
+.period-row2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.period-bar label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g600);white-space:nowrap;flex-shrink:0}
+.period-bar input[type=date]{border:1.5px solid var(--g200);border-radius:8px;padding:5px 8px;font-size:12px;font-weight:600;font-family:var(--font);color:var(--nv);cursor:pointer;background:#fff;flex-shrink:0;min-width:0}
+.period-bar input[type=date]:focus{outline:none;border-color:var(--or)}
+.period-btn{padding:6px 14px;background:var(--or);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;font-family:var(--font);cursor:pointer;flex-shrink:0;white-space:nowrap}
+.period-btn:active{opacity:.85}
+.period-info{font-size:11px;color:var(--g400);white-space:nowrap}
+.preset-sep{display:none} /* ya no hace falta: están en fila separada */
+.pb{padding:5px 12px;border-radius:20px;font-size:11.5px;font-weight:700;cursor:pointer;border:1.5px solid var(--g200);background:#fff;color:var(--g600);font-family:var(--font);white-space:nowrap;transition:all .12s;flex-shrink:0;-webkit-tap-highlight-color:transparent}
+.pb:active{opacity:.8}
+.pb.on{background:var(--nv);color:#fff;border-color:var(--nv)}
+.presets{display:contents} /* los botones van directo a period-row1 */
+
+/* ── PAGE ── */
+.page{max-width:1240px;margin:0 auto;padding:22px 20px 60px;overflow-x:hidden}
+
+/* ── SUMMARY STRIP ── */
+.summary-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.sum-card{background:#fff;border-radius:var(--r);padding:18px 16px 14px;box-shadow:var(--sh);border:1px solid var(--g200);position:relative;overflow:hidden;min-width:0}
+.sum-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px}
+.sum-card.reach::after{background:linear-gradient(90deg,var(--or),#f9a55a)}
+.sum-card.posts::after{background:linear-gradient(90deg,#8B5CF6,#a78bfa)}
+.sum-card.top-plat::after{background:linear-gradient(90deg,var(--fb),#60a5fa)}
+.sum-card.leads::after{background:linear-gradient(90deg,var(--gr),#34d399)}
+.sum-label{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--g600);margin-bottom:5px}
+.sum-val{font-size:34px;font-weight:800;color:var(--nv);line-height:1;letter-spacing:-1.5px}
+.sum-sub{font-size:11px;color:var(--g400);margin-top:5px}
+
+/* ── HIGHLIGHTS ── */
+.highlights{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+.hl{background:#fff;border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh);border:1px solid var(--g200);display:flex;gap:12px;align-items:flex-start;min-width:0;overflow:hidden}
+.hl-ico{font-size:26px;flex-shrink:0;margin-top:1px}
+.hl-tag{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--g400);margin-bottom:3px}
+.hl-val{font-size:14px;font-weight:800;color:var(--nv);line-height:1.3;margin-bottom:3px}
+.hl-desc{font-size:11px;color:var(--g600);line-height:1.5}
+
+/* ── SECTION HEADER ── */
+.sec-strip{width:3px;height:18px;background:var(--or);border-radius:3px;margin-right:2px;flex-shrink:0}
+
+/* ── CHART ROW ── */
+.chart-row{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:22px}
+.chart-box{background:#fff;border-radius:var(--r);padding:18px;box-shadow:var(--sh);border:1px solid var(--g200);min-width:0;overflow:hidden}
+.chart-box h3{font-size:12px;font-weight:700;color:var(--g800);margin-bottom:12px}
+.cw{position:relative;height:230px;width:100%;overflow:hidden}
+.cw-sm{height:200px}
+.cw canvas,.cw-sm canvas{max-width:100%!important}
+
+/* ── PLATFORM PILLS ── */
+.plat-pills{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:22px}
+.plat-pill{background:#fff;border-radius:var(--r);padding:12px 14px;box-shadow:var(--sh);border:1px solid var(--g200);display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden}
+.pill-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.pill-name{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--g600)}
+.pill-num{font-size:19px;font-weight:800;color:var(--nv);letter-spacing:-.5px}
+.pill-sub{font-size:9.5px;color:var(--g400)}
+
+/* ── TOP POSTS TABLE ── */
+.posts-wrap{background:#fff;border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--g200);overflow:hidden;margin-bottom:22px;min-width:0}
+.posts-filter{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid var(--g100);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;flex-wrap:nowrap}
+.posts-filter::-webkit-scrollbar{display:none}
+.pf-btn{padding:5px 13px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--g200);background:#fff;color:var(--g600);font-family:var(--font);white-space:nowrap;flex-shrink:0;-webkit-tap-highlight-color:transparent}
+.pf-btn.on{background:var(--nv);color:#fff;border-color:var(--nv)}
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;width:100%;display:block}
+.posts-table{width:100%;border-collapse:collapse;min-width:560px;table-layout:auto}
+.posts-table thead{background:var(--nv)}
+.posts-table th{padding:9px 12px;text-align:left;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.6);white-space:nowrap}
+.posts-table th.r{text-align:right}
+.posts-table td{padding:9px 12px;font-size:12.5px;border-bottom:1px solid var(--g100);color:var(--g800);vertical-align:middle}
+.posts-table tr:last-child td{border-bottom:none}
+.posts-table tbody tr:hover td{background:#FAFBFF}
+.cap{max-width:260px;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;font-size:12px}
+.plat-tag{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:7px;font-size:10.5px;font-weight:700}
+.pt-ig{background:#FFF0F5;color:#C0143C}
+.pt-fb{background:#EFF6FF;color:#1E3A8A}
+.pt-tt{background:#F0F0F0;color:#111}
+.pt-x{background:var(--g100);color:var(--g600)}
+.nr{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;font-size:12.5px}
+.nr.dim{color:var(--g400);font-weight:400;font-size:11.5px}
+.nr.top{color:var(--or)}
+.badge-top{background:#FEF3C7;color:#92400E;font-size:9px;font-weight:800;padding:1px 6px;border-radius:6px;margin-left:4px;vertical-align:middle}
+.post-link{font-size:10px;color:var(--or);text-decoration:none;display:inline-block;margin-top:2px}
+.post-link:hover{text-decoration:underline}
+.sort-btn{background:none;border:none;cursor:pointer;font-size:10.5px;color:rgba(255,255,255,.35);padding:1px 3px;font-family:inherit}
+.sort-btn.on{color:var(--or)}
+
+/* ── ADS SECTION ── */
+.ads-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.ads-k{background:#fff;border-radius:var(--r);padding:14px;box-shadow:var(--sh);border:1px solid var(--g200)}
+.ads-k .kl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--g600);margin-bottom:3px}
+.ads-k .kv{font-size:24px;font-weight:800;color:var(--nv);letter-spacing:-1px}
+.ads-k .ks{font-size:10.5px;color:var(--g400);margin-top:2px}
+
+/* ── LOADING / ERROR ── */
+#loadScreen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;gap:16px}
+.spinner{width:40px;height:40px;border:3px solid var(--g200);border-top-color:var(--or);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.load-msg{font-size:13px;color:var(--g600);font-weight:500}
+.err-box{background:#FEF2F2;border:1px solid #FECACA;border-radius:var(--r);padding:18px;color:#991B1B;font-size:13px;line-height:1.6;margin:16px 0}
+
+footer{background:var(--nv);color:rgba(255,255,255,.35);text-align:center;padding:14px;font-size:11px}
+footer b{color:rgba(255,255,255,.55)}
+
+/* ════════════════════════════════════════
+   RESPONSIVE — Tablet (≤900px)
+   ════════════════════════════════════════ */
+@media(max-width:900px){
+  .summary-strip{grid-template-columns:1fr 1fr}
+  .highlights{grid-template-columns:1fr 1fr}
+  .chart-row{grid-template-columns:1fr;width:100%}
+  .chart-row > *{min-width:0;max-width:100%}
+  .cw-sm{height:180px}
+}
+
+/* ════════════════════════════════════════
+   RESPONSIVE — Móvil (≤600px)
+   ════════════════════════════════════════ */
+@media(max-width:600px){
+  /* Header */
+  .top-bar{padding:0 14px;height:48px}
+  .logo{font-size:14px}
+  .logo-sub{display:none}
+  .conn-label{display:none}
+
+  /* Period bar */
+  .period-bar{padding:8px 14px;top:48px}
+  .period-row2{gap:6px}
+  .period-bar input[type=date]{font-size:11px;padding:4px 7px}
+  .period-btn{padding:5px 12px;font-size:11px}
+  .pb{font-size:11px;padding:4px 10px}
+
+  /* Page */
+  .page{padding:14px 12px 56px}
+
+  /* Summary: 2 col en móvil */
+  .summary-strip{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+  .sum-card{padding:14px 12px 11px}
+  .sum-val{font-size:26px;letter-spacing:-1px}
+  .sum-label{font-size:9px}
+  .sum-sub{font-size:10px}
+
+  /* Highlights: 1 col */
+  .highlights{grid-template-columns:1fr;gap:8px;margin-bottom:16px}
+  .hl{padding:14px}
+  .hl-ico{font-size:22px}
+
+  /* Platform pills */
+  .plat-pills{grid-template-columns:1fr 1fr;gap:7px;margin-bottom:16px}
+  .plat-pill{padding:10px 12px}
+  .pill-num{font-size:16px}
+
+  /* Charts */
+  .chart-row{gap:8px;margin-bottom:16px}
+  .chart-box{padding:14px}
+  .cw{height:180px}
+  .cw-sm{height:160px}
+
+  /* Table: scroll horizontal touch-friendly */
+  .posts-wrap{border-radius:10px;margin-bottom:16px;max-width:100%}
+  .tbl-scroll{max-width:100%;overflow-x:auto}
+  .posts-table{min-width:440px}
+  .posts-table td,.posts-table th{padding:7px 9px;font-size:11px}
+  .cap{max-width:150px;font-size:10.5px;-webkit-line-clamp:2;line-clamp:2}
+  .nr{font-size:11px}
+  /* Charts mobile */
+  .chart-box{padding:12px;max-width:100%}
+  .cw{height:170px;max-width:100%}
+  .cw-sm{height:155px}
+
+  /* Ads */
+  .ads-kpis{grid-template-columns:1fr 1fr;gap:8px}
+  .ads-k{padding:12px}
+  .ads-k .kv{font-size:20px}
+
+  /* Section headers */
+  .sec-strip{height:16px}
+}
+
+/* ════════════════════════════════════════
+   RESPONSIVE — Móvil pequeño (≤380px)
+   ════════════════════════════════════════ */
+@media(max-width:380px){
+  .summary-strip{grid-template-columns:1fr}
+  .ads-kpis{grid-template-columns:1fr}
+  .plat-pills{grid-template-columns:1fr}
+  .sum-val{font-size:30px}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="logo">RE Inmobiliaria<em>.</em>SAS &nbsp;<span class="logo-sub">Resumen ejecutivo</span></div>
+  <div style="display:flex;align-items:center;gap:6px">
+    <span class="conn-dot" id="cDot"></span>
+    <span class="conn-label" id="cTxt">Conectando…</span>
+  </div>
+</div>
+
+<!-- PERÍODO -->
+<div class="period-bar">
+  <div class="period-row1" id="presets"></div>
+  <div class="period-row2">
+    <label>Personalizado</label>
+    <input type="date" id="dFrom" value="2026-01-01">
+    <span style="color:var(--g400);font-size:12px">—</span>
+    <input type="date" id="dTo" value="2026-05-27">
+    <button class="period-btn" onclick="applyFilter()">Aplicar</button>
+    <span class="period-info" id="pInfo"></span>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- LOADING -->
+<div id="loadScreen">
+  <div class="spinner"></div>
+  <div class="load-msg" id="loadMsg">Conectando con Zernio…</div>
+</div>
+
+<!-- MAIN (oculto hasta cargar) -->
+<div id="dash" style="display:none">
+
+<!-- ─── RESUMEN EJECUTIVO ─── -->
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+  <div class="sec-strip"></div>
+  <h2 style="font-size:15px;font-weight:700">Resumen ejecutivo</h2>
+  <span style="font-size:12px;color:var(--g600)" id="periodLabel">Ene – May 2026</span>
+</div>
+<div class="summary-strip">
+  <div class="sum-card reach">
+    <div class="sum-label">👁 Alcance total</div>
+    <div class="sum-val" id="sReach">—</div>
+    <div class="sum-sub" id="sReachSub">todas las plataformas</div>
+  </div>
+  <div class="sum-card posts">
+    <div class="sum-label">🎬 Publicaciones</div>
+    <div class="sum-val" id="sPosts">—</div>
+    <div class="sum-sub" id="sPostsSub">en el período</div>
+  </div>
+  <div class="sum-card top-plat">
+    <div class="sum-label">🏆 Plataforma top</div>
+    <div class="sum-val" id="sTopPlat" style="font-size:22px;letter-spacing:-.3px">—</div>
+    <div class="sum-sub" id="sTopPlatSub">mayor alcance</div>
+  </div>
+  <div class="sum-card leads">
+    <div class="sum-label">🎯 Leads / resultados</div>
+    <div class="sum-val" id="sLeads">—</div>
+    <div class="sum-sub" id="sLeadsSub">Meta Ads</div>
+  </div>
+</div>
+
+<!-- ─── DESTACADOS ─── -->
+<div class="highlights" id="highlights"></div>
+
+<!-- ─── POR PLATAFORMA ─── -->
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+  <div class="sec-strip"></div>
+  <h2 style="font-size:15px;font-weight:700">Por plataforma</h2>
+</div>
+<div class="plat-pills" id="platPills"></div>
+
+<!-- ─── GRÁFICA MENSUAL ─── -->
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+  <div class="sec-strip"></div>
+  <h2 style="font-size:15px;font-weight:700">Tendencia</h2>
+</div>
+<div class="chart-row" style="margin-bottom:28px">
+  <div class="chart-box">
+    <h3>Alcance mensual por plataforma</h3>
+    <div class="cw"><canvas id="cMes"></canvas></div>
+  </div>
+  <div class="chart-box">
+    <h3>Interacciones totales</h3>
+    <div class="cw cw-sm"><canvas id="cEng"></canvas></div>
+  </div>
+</div>
+
+<!-- ─── TOP PUBLICACIONES ─── -->
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+  <div class="sec-strip"></div>
+  <h2 style="font-size:15px;font-weight:700">Publicaciones</h2>
+  <span style="font-size:12px;color:var(--g600)" id="postCount"></span>
+</div>
+<div class="posts-wrap">
+  <div class="posts-filter" id="pfTabs"></div>
+  <div class="tbl-scroll">
+    <table class="posts-table">
+      <thead id="tHead"></thead>
+      <tbody id="tBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ─── META ADS ─── -->
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+  <div class="sec-strip"></div>
+  <h2 style="font-size:15px;font-weight:700">Meta Ads</h2>
+  <span style="font-size:12px;color:var(--g600)">publicidad pagada</span>
+</div>
+<div id="adsSection"></div>
+
+</div><!-- /dash -->
+</div><!-- /page -->
+
+<footer><b>RE Inmobiliaria SAS</b> · Dashboard ejecutivo · Zernio API · <span id="fd"></span></footer>
+
+<script>
+'use strict';
+
+/* ── CONFIG ── */
+const CFG = {
+  base: 'https://zernio.com/api/v1',
+  key1: 'sk_a64e76d2d44ace3ba0eb2ad6fa1edceea6a09546eeb27306b1f5bc7ff2626be2',
+  key2: 'sk_8a92380e421d242a3ca5f59a176d07cda3cfdc71409b7979017d80eedb8794fb',
+};
+
+/* ── UTILS ── */
+const gi   = id => document.getElementById(id);
+const fmt  = n  => (!n || isNaN(+n)) ? '—' : Number(n).toLocaleString('es-CO'); // devuelve — para 0 o nulo
+const fmtM = n  => (n==null||n===0||isNaN(+n)) ? null : Number(n).toLocaleString('es-CO'); // null = no mostrar
+const fmtD = s  => { try{return new Date(s+'T12:00:00').toLocaleDateString('es-CO',{day:'numeric',month:'short'});}catch{return s||'—';} };
+const nc   = (v,cls='')=> { const f=fmtM(v); return `<td class="nr ${f?cls:'dim'}">${f??'—'}</td>`; }; // celda de número
+Chart.defaults.font.family = 'var(--font)';
+Chart.defaults.color = '#64748B';
+
+const PLAT = {
+  instagram:{ label:'Instagram', color:'#E1306C', ico:'📷', tag:'pt-ig' },
+  facebook: { label:'Facebook',  color:'#1877F2', ico:'📘', tag:'pt-fb' },
+  tiktok:   { label:'TikTok',    color:'#111111', ico:'🎵', tag:'pt-tt' },
+  linkedin: { label:'LinkedIn',  color:'#0A66C2', ico:'💼', tag:'pt-x'  },
+  twitter:  { label:'Twitter/X', color:'#1DA1F2', ico:'🐦', tag:'pt-x'  },
+};
+const pc = p => PLAT[p?.toLowerCase()] || { label:p||'—', color:'#6B7280', ico:'🌐', tag:'pt-x' };
+
+/* ── STATE ── */
+let all = [], view = [], platFilt = 'all', sortC = 'impressions', sortD = -1;
+let charts = {}, activePreset = null;
+
+/* ── PRESETS ── */
+const MONTH_NAMES = {
+  '01':'Enero','02':'Febrero','03':'Marzo','04':'Abril',
+  '05':'Mayo','06':'Junio','07':'Julio','08':'Agosto',
+  '09':'Septiembre','10':'Octubre','11':'Noviembre','12':'Diciembre'
+};
+function lastDay(y,m){ return new Date(y,m,0).toISOString().slice(0,10); }
+function sub(days){ const d=new Date(); d.setDate(d.getDate()-days); return d.toISOString().slice(0,10); }
+
+function buildPresets(minDate, maxDate) {
+  const today = new Date().toISOString().slice(0,10);
+  const months = [...new Set(all.map(p=>(p.publishedAt||'').slice(0,7)).filter(Boolean))].sort();
+
+  const presets = [
+    { id:'30d',   label:'Últ. 30 días', from: sub(30),        to: today },
+    { id:'q1',    label:'Q1 (Ene–Mar)', from:'2026-01-01',    to:'2026-03-31' },
+    { id:'q2',    label:'Q2 (Abr–Jun)', from:'2026-04-01',    to:'2026-06-30' },
+    { id:'sem',   label:'Semestre',     from:'2026-01-01',    to:'2026-06-30' },
+    { id:'all',   label:'Todo',         from: minDate,         to: maxDate },
+    ...months.map(m => {
+      const [y,mo]=m.split('-');
+      return { id:'m'+m, label: MONTH_NAMES[mo]||m, from:`${m}-01`, to: lastDay(+y,+mo) };
+    }),
+  ].filter(p => p.from && p.to && p.from <= maxDate && p.to >= minDate);
+
+  gi('presets').innerHTML = presets.map(p =>
+    `<button class="pb${activePreset===p.id?' on':''}" onclick="usePreset('${p.id}','${p.from}','${p.to}')">${p.label}</button>`
+  ).join('');
+}
+
+function usePreset(id, from, to) {
+  activePreset = id;
+  gi('dFrom').value = from;
+  gi('dTo').value   = to;
+  applyFilter(false); // false = no regenear presets
+}
+
+/* ── NORMALIZE ── */
+function norm(raw) {
+  const m = raw.metrics ?? raw.analytics ?? raw.stats ?? raw;
+  const n = (...ks) => { for(const k of ks){ const v=m[k]??raw[k]; if(v!=null) return +v||0; } return 0; };
+  const nn= (...ks) => { for(const k of ks){ const v=m[k]??raw[k]; if(v!=null) return +v; } return null; };
+  const s = (...ks) => { for(const k of ks){ const v=raw[k]??m[k]; if(v) return String(v); } return ''; };
+  return {
+    ...raw,
+    _id:     s('_id','id','postId','post_id'),
+    platform:s('platform','network','social_network'),
+    content: s('content','caption','text','message','description','body','title'),
+    postUrl: s('postUrl','url','permalink','link','post_url'),
+    publishedAt: s('publishedAt','createdAt','created_at','publishedDate','timestamp','date'),
+    impressions: n('impressions','impression','impressionCount','totalImpressions'),
+    reach:       n('reach','reachCount','reach_count','totalReach'),
+    likes:       n('likes','likeCount','like_count','reactions','reactionCount'),
+    comments:    n('comments','commentCount','comment_count'),
+    shares:      n('shares','shareCount','share_count','retweets'),
+    saves:       nn('saves','saveCount','save_count','bookmarks'),
+    clicks:      n('clicks','clickCount','click_count','linkClicks'),
+    views:       nn('views','viewCount','videoViews','playCount'),
+    engRate:     n('engagementRate','engagement_rate','er'),
+    adSpend:     nn('adSpend','ad_spend','spend','cost','amount_spent'),
+    leads:       nn('leads','lead_count','conversions'),
+    isPaid:      !!(raw.isPaid??raw.is_paid??raw.isAd??(nn('adSpend','spend')>0)),
+  };
+}
+
+/* ── API ── */
+async function apiFetch(path, key) {
+  const r = await fetch(CFG.base + path, { headers:{'Authorization':'Bearer '+key,'Accept':'application/json'} });
+  if (!r.ok) { const e=await r.json().catch(()=>({})); throw new Error(e.message||`HTTP ${r.status}`); }
+  return r.json();
+}
+
+async function fetchPosts(key, src) {
+  let out=[], page=1, more=true;
+  while(more && page<=10){
+    const r = await apiFetch(`/analytics?fromDate=2026-01-01&toDate=2026-05-31&limit=100&page=${page}&platform=all`, key);
+    const d = r.data||r.posts||r.analytics||r.results||(Array.isArray(r)?r:[]);
+    out = out.concat(d.map(p=>({...norm(p),_src:src})));
+    more = r.pagination?.hasMore??r.hasMore??(d.length===100);
+    page++;
+  }
+  return out;
+}
+
+/* ── FILTER ── */
+function applyFilter(resetPreset=true) {
+  const from = gi('dFrom').value, to = gi('dTo').value;
+  if (!from||!to||from>to) { alert('Selecciona un rango de fechas válido.'); return; }
+  if (resetPreset) activePreset = null;
+
+  view = all.filter(p => {
+    const d = (p.publishedAt||'').slice(0,10);
+    return !d || (d>=from && d<=to);
+  });
+
+  platFilt='all'; sortC='impressions'; sortD=-1;
+  gi('pInfo').textContent = `${view.length} publicaciones`;
+  gi('periodLabel').textContent = `${from} — ${to}`;
+
+  // Resaltar preset activo
+  document.querySelectorAll('.pb').forEach(b => b.classList.toggle('on', b.textContent.trim()===''&&false));
+  buildPresets(
+    all.map(p=>(p.publishedAt||'').slice(0,10)).filter(Boolean).sort()[0]||'2026-01-01',
+    all.map(p=>(p.publishedAt||'').slice(0,10)).filter(Boolean).sort().at(-1)||'2026-05-31'
+  );
+
+  renderAll();
+}
+
+/* ── AGGREGATE ── */
+function agg(posts) {
+  return posts.reduce((s,p)=>({
+    impressions: s.impressions+(p.impressions||0),
+    reach:       s.reach+(p.reach||0),
+    likes:       s.likes+(p.likes||0),
+    comments:    s.comments+(p.comments||0),
+    shares:      s.shares+(p.shares||0),
+    saves:       s.saves+(p.saves||0),
+    clicks:      s.clicks+(p.clicks||0),
+    views:       s.views+(p.views||0),
+    spend:       s.spend+(p.adSpend||0),
+    leads:       s.leads+(p.leads||0),
+  }),{impressions:0,reach:0,likes:0,comments:0,shares:0,saves:0,clicks:0,views:0,spend:0,leads:0});
+}
+
+/* ── DEDUPLICAR CROSS-POSTS ─────────────────────────────────────
+   El mismo contenido publicado en varias plataformas se agrupa
+   en una sola fila; las métricas se suman entre plataformas.    */
+function dedup(posts) {
+  const groups = new Map();
+  posts.forEach(p => {
+    // Clave: primeros 90 caracteres del contenido, sin espacios ni mayúsculas
+    const raw = (p.content||p._id||'').trim().toLowerCase().replace(/\s+/g,' ');
+    const key = raw.slice(0, 90) || (p._id + '');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(p);
+  });
+
+  return Array.from(groups.values()).map(grp => {
+    if (grp.length === 1) return { ...grp[0], _plats: [grp[0].platform] };
+    // Unir plataformas únicas y sumar métricas
+    const plats = [...new Set(grp.map(p => p.platform?.toLowerCase()).filter(Boolean))];
+    const base  = grp.reduce((best, p) =>
+      (p.impressions||0) > (best.impressions||0) ? p : best, grp[0]);
+    return {
+      ...base,
+      _plats:      plats,
+      impressions: grp.reduce((s,p)=>s+(p.impressions||0),0),
+      reach:       grp.reduce((s,p)=>s+(p.reach||0),0),
+      likes:       grp.reduce((s,p)=>s+(p.likes||0),0),
+      comments:    grp.reduce((s,p)=>s+(p.comments||0),0),
+      shares:      grp.reduce((s,p)=>s+(p.shares||0),0),
+      saves:       grp.reduce((s,p)=>s+(p.saves||0),0),
+      clicks:      grp.reduce((s,p)=>s+(p.clicks||0),0),
+      views:       grp.reduce((s,p)=>s+(p.views||0),0),
+      engRate:     grp.reduce((s,p)=>s+(p.engRate||0),0) / grp.length,
+      publishedAt: grp.map(p=>p.publishedAt).filter(Boolean).sort()[0],
+      postUrl:     base.postUrl || grp.find(p=>p.postUrl)?.postUrl || '',
+    };
+  });
+}
+
+/* ── RENDER ALL ── */
+function renderAll() {
+  renderSummary();
+  renderHighlights();
+  renderPlatPills();
+  renderTable();
+  refreshCharts();
+  renderAds();
+}
+
+/* ── SUMMARY CARDS ── */
+function renderSummary() {
+  const s = agg(view);
+
+  // Alcance: mostrar solo si > 0
+  const reachVal = s.reach||s.impressions;
+  gi('sReach').textContent    = reachVal ? fmt(reachVal) : '—';
+  gi('sReachSub').textContent = s.reach ? 'personas alcanzadas' : s.impressions ? 'impresiones totales' : 'sin datos de alcance';
+
+  // Publicaciones: usar count deduplicado (un contenido = una publicación)
+  const uniqueCount = dedup(view).length;
+  gi('sPosts').textContent    = uniqueCount || '—';
+  gi('sPostsSub').textContent = view.length > uniqueCount
+    ? `${uniqueCount} únicas · ${view.length} instancias`
+    : `piezas de contenido`;
+
+  // Top plataforma: solo si hay datos > 0
+  const byPlat = {};
+  view.forEach(p=>{ const k=p.platform?.toLowerCase()||'?'; const v=p.reach||p.impressions; if(v>0) byPlat[k]=(byPlat[k]||0)+v; });
+  const topP = Object.entries(byPlat).sort(([,a],[,b])=>b-a)[0];
+  gi('sTopPlat').textContent    = topP ? pc(topP[0]).label : '—';
+  gi('sTopPlatSub').textContent = topP ? `${fmt(topP[1])} de alcance` : 'sin datos';
+
+  // Leads: solo si > 0
+  gi('sLeads').textContent    = s.leads>0 ? fmt(s.leads) : '—';
+  gi('sLeadsSub').textContent = s.spend>0 ? `$${fmt(Math.round(s.spend))} invertidos` : 'sin datos de ads';
+}
+
+/* ── HIGHLIGHTS ── */
+function renderHighlights() {
+  // Usar deduplicado para que el "mejor post" sea único contenido, no instancias
+  const sorted = dedup(view).sort((a,b)=>(b.reach||b.impressions||0)-(a.reach||a.impressions||0));
+  const best   = sorted[0];
+
+  const byPlat = {};
+  view.forEach(p=>{ const k=p.platform?.toLowerCase()||'?'; byPlat[k]=(byPlat[k]||0)+(p.reach||p.impressions||0); });
+  const topP = Object.entries(byPlat).sort(([,a],[,b])=>b-a)[0];
+
+  const byMonth = {};
+  view.forEach(p=>{ const m=(p.publishedAt||'').slice(0,7); if(m) byMonth[m]=(byMonth[m]||0)+(p.impressions||0); });
+  const topM = Object.entries(byMonth).sort(([,a],[,b])=>b-a)[0];
+  const monthLabel = topM ? new Date(topM[0]+'-15').toLocaleDateString('es-CO',{month:'long',year:'numeric'}) : '—';
+
+  gi('highlights').innerHTML = `
+    <div class="hl">
+      <div class="hl-ico">🔥</div>
+      <div>
+        <div class="hl-tag">Mejor publicación</div>
+        <div class="hl-val">${best ? (best.content||'Sin texto').slice(0,60)+'…' : '—'}</div>
+        <div class="hl-desc">${best ? fmt(best.reach||best.impressions)+' de alcance · '+((best._plats||[best.platform]).map(p=>pc(p).label).join(', ')) : 'Sin datos'}</div>
+        ${best?.postUrl ? `<a href="${best.postUrl}" target="_blank" class="post-link" style="margin-top:6px;display:inline-block">↗ Ver publicación</a>` : ''}
+      </div>
+    </div>
+    <div class="hl">
+      <div class="hl-ico">📊</div>
+      <div>
+        <div class="hl-tag">Plataforma más fuerte</div>
+        <div class="hl-val">${topP ? pc(topP[0]).label : '—'}</div>
+        <div class="hl-desc">${topP ? fmt(topP[1])+' de alcance total en el período' : 'Sin datos'}</div>
+      </div>
+    </div>
+    <div class="hl">
+      <div class="hl-ico">📅</div>
+      <div>
+        <div class="hl-tag">Mes más activo</div>
+        <div class="hl-val">${monthLabel}</div>
+        <div class="hl-desc">${topM ? fmt(topM[1])+' impresiones en ese mes' : 'Sin datos'}</div>
+      </div>
+    </div>`;
+}
+
+/* ── PLATFORM PILLS ── */
+function renderPlatPills() {
+  const plats = [...new Set(view.map(p=>p.platform?.toLowerCase()).filter(Boolean))];
+  const pills = plats.map(pl => {
+    const s = agg(view.filter(p=>p.platform?.toLowerCase()===pl));
+    const p = pc(pl);
+    const metric = s.reach||s.impressions;
+    const cnt    = view.filter(p2=>p2.platform?.toLowerCase()===pl).length;
+    if (!metric && !cnt) return ''; // omitir plataformas sin datos
+    return `<div class="plat-pill">
+      <div class="pill-dot" style="background:${p.color}"></div>
+      <div>
+        <div class="pill-name">${p.ico} ${p.label}</div>
+        <div class="pill-num">${metric ? fmt(metric) : cnt}</div>
+        <div class="pill-sub">${metric ? (s.reach?'alcance':'impresiones') : 'publicaciones'} · ${cnt} posts</div>
+      </div>
+    </div>`;
+  }).filter(Boolean);
+  gi('platPills').innerHTML = pills.length ? pills.join('') :
+    '<p style="color:var(--g400);font-size:13px">Sin datos de plataformas en este período.</p>';
+}
+
+/* ── TABLE ── */
+function sb(col, lbl) {
+  const on = sortC===col;
+  return `${lbl}&nbsp;<button class="sort-btn${on?' on':''}" onclick="sort('${col}')">${!on?'⇅':sortD===-1?'↓':'↑'}</button>`;
+}
+function sort(col) {
+  sortC===col ? sortD*=-1 : (sortC=col,sortD=-1);
+  renderTable();
+}
+function setPlat(p) {
+  platFilt=p;
+  document.querySelectorAll('.pf-btn').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  renderTable();
+}
+
+function renderTable() {
+  // Tabs de plataforma usan view sin dedup (recuento real por red)
+  const plats = [...new Set(view.map(p=>p.platform?.toLowerCase()).filter(Boolean))];
+  const dedupAll = dedup(view);
+  gi('pfTabs').innerHTML = [
+    `<button class="pf-btn${platFilt==='all'?' on':''}" data-p="all" onclick="setPlat('all')">Todas <span style="font-size:10px;opacity:.6">${dedupAll.length}</span></button>`,
+    ...plats.map(pl=>{
+      const cnt = dedup(view.filter(p=>p.platform?.toLowerCase()===pl)).length;
+      return `<button class="pf-btn${platFilt===pl?' on':''}" data-p="${pl}" onclick="setPlat('${pl}')">${pc(pl).label} <span style="font-size:10px;opacity:.6">${cnt}</span></button>`;
+    })
+  ].join('');
+
+  // La tabla siempre muestra contenido deduplicado
+  // Si hay filtro de plataforma, mostrar solo los que tengan esa plataforma entre sus _plats
+  const data = dedupAll
+    .filter(p => platFilt==='all' || (p._plats||[p.platform?.toLowerCase()]).includes(platFilt))
+    .sort((a,b)=>{
+      const av=a[sortC]??0, bv=b[sortC]??0;
+      return typeof av==='string' ? sortD*av.localeCompare(bv) : sortD*(av-bv);
+    });
+
+  gi('postCount').textContent = `${data.length} publicación${data.length!==1?'es':''}`;
+
+  gi('tHead').innerHTML = `<tr>
+    <th style="width:38%">Publicación</th>
+    <th>Plataforma(s)</th>
+    <th>${sb('publishedAt','Fecha')}</th>
+    <th class="r">${sb('impressions','Impresiones')}</th>
+    <th class="r">${sb('likes','Likes')}</th>
+    <th class="r">${sb('shares','Compartidos')}</th>
+    <th class="r">${sb('engRate','Eng.%')}</th>
+  </tr>`;
+
+  if (!data.length) {
+    gi('tBody').innerHTML = '<tr><td colspan="7" style="padding:32px;text-align:center;color:var(--g400)">Sin publicaciones en este período.</td></tr>';
+    return;
+  }
+
+  const maxImp = Math.max(...data.map(p=>p.impressions||0), 1);
+  gi('tBody').innerHTML = data.map((p,i) => {
+    const isTop = i===0 && platFilt==='all';
+    const cap  = (p.content||'Sin texto');
+    const er   = ((p.engRate||0)*100).toFixed(1);
+    // Badges de todas las plataformas donde se publicó
+    const platsArr = p._plats || [p.platform?.toLowerCase()].filter(Boolean);
+    const badges   = platsArr.map(pl=>`<span class="plat-tag ${pc(pl).tag}" style="margin-right:3px">${pc(pl).ico} ${pc(pl).label}</span>`).join('');
+    return `<tr>
+      <td>
+        <div class="cap">${cap}</div>
+        ${p.postUrl?`<a class="post-link" href="${p.postUrl}" target="_blank">↗ Ver post</a>`:''}
+        ${isTop?'<span class="badge-top">🏆 Top</span>':''}
+      </td>
+      <td style="white-space:nowrap">${badges||'—'}</td>
+      <td style="color:var(--g600);font-size:12px;white-space:nowrap">${fmtD(p.publishedAt)}</td>
+      ${nc(p.impressions, p.impressions>=maxImp*.5?'top':'')}
+      ${nc(p.likes)}
+      ${nc(p.shares)}
+      <td class="nr">${+er>0?er+'%':'<span class="dim">—</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── CHARTS ── */
+function refreshCharts() {
+  Object.values(charts).forEach(c=>{try{c.destroy();}catch{}});
+  charts={};
+  ['cMes','cEng'].forEach(id=>{
+    const old=gi(id); if(!old)return;
+    const f=document.createElement('canvas'); f.id=id;
+    old.parentNode.replaceChild(f,old);
+  });
+  if (!view.length) return;
+
+  // Monthly impressions by platform
+  const months=['2026-01','2026-02','2026-03','2026-04','2026-05'];
+  const mLabels=['Ene','Feb','Mar','Abr','May'];
+  const plats=[...new Set(view.map(p=>p.platform?.toLowerCase()).filter(Boolean))];
+  const datasets = plats.map(pl=>{
+    const p=pc(pl);
+    return {
+      label:p.label,
+      data:months.map(m=>view.filter(p2=>p2.platform?.toLowerCase()===pl&&(p2.publishedAt||'').startsWith(m)).reduce((s,p2)=>s+(p2.impressions||0),0)),
+      backgroundColor:p.color+'CC', borderRadius:5, borderSkipped:false
+    };
+  });
+  charts.mes=new Chart(gi('cMes'),{type:'bar',data:{labels:mLabels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:11},usePointStyle:true,padding:12}}},scales:{x:{grid:{display:false},ticks:{font:{size:11}}},y:{grid:{color:'#EFF1F5'},ticks:{font:{size:10},callback:v=>v>=1000?Math.round(v/1000)+'k':v}}},animation:{duration:300}}});
+
+  // Engagement breakdown
+  const s=agg(view);
+  const engData=[s.likes,s.comments,s.shares,s.saves||0,s.clicks];
+  const hasEng=engData.some(v=>v>0);
+  charts.eng=new Chart(gi('cEng'),{type:'doughnut',data:{
+    labels:['Likes','Comentarios','Compartidos','Guardados','Clics'],
+    datasets:[{data:hasEng?engData:[1,1,1,1,1],backgroundColor:hasEng?['#E1306C','#1877F2','#F37122','#10B981','#8B5CF6']:['#DDE1E9','#DDE1E9','#DDE1E9','#DDE1E9','#DDE1E9'],borderWidth:2,borderColor:'#fff'}]
+  },options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right',labels:{font:{size:11},padding:10,usePointStyle:true}}},animation:{duration:300}}});
+}
+
+/* ── META ADS ── */
+function renderAds() {
+  const paid = view.filter(p=>p._src==='key2');
+  const s    = agg(paid);
+  const cpl  = s.leads ? s.spend/s.leads : 0;
+  const ctr  = s.impressions ? (s.clicks/s.impressions*100) : 0;
+
+  if (!paid.length) {
+    gi('adsSection').innerHTML = `<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:var(--r);padding:16px 20px;font-size:13px;color:#1E3A8A">
+      No se encontraron campañas de Meta Ads en este período con la KEY2. Verifica que la cuenta de anuncios esté conectada en Zernio.</div>`;
+    return;
+  }
+
+  const adsKpis = [
+    s.spend>0      && `<div class="ads-k"><div class="kl">💰 Inversión</div><div class="kv">$${fmt(Math.round(s.spend))}</div><div class="ks">COP</div></div>`,
+    s.impressions>0&& `<div class="ads-k"><div class="kl">📢 Impresiones</div><div class="kv">${fmt(s.impressions)}</div><div class="ks">total</div></div>`,
+    s.clicks>0     && `<div class="ads-k"><div class="kl">🖱️ Clics</div><div class="kv">${fmt(s.clicks)}</div><div class="ks">CTR ${ctr.toFixed(2)}%</div></div>`,
+    s.leads>0      && `<div class="ads-k"><div class="kl">🎯 Leads</div><div class="kv">${fmt(s.leads)}</div><div class="ks">resultados</div></div>`,
+    cpl>0          && `<div class="ads-k"><div class="kl">📉 CPL</div><div class="kv" style="font-size:22px">$${fmt(Math.round(cpl))}</div><div class="ks">costo por lead</div></div>`,
+  ].filter(Boolean);
+
+  gi('adsSection').innerHTML = `
+    <div class="ads-kpis">${adsKpis.length?adsKpis.join(''):'<p style="color:var(--g400);font-size:13px">Sin datos de inversión en este período.</p>'}</div>
+    <div class="posts-wrap" style="margin-bottom:0">
+      <div class="tbl-scroll"><table class="posts-table">
+        <thead><tr>
+          <th style="width:40%">Anuncio / publicación</th><th>Red</th><th>Fecha</th>
+          <th class="r">Inversión</th><th class="r">Impresiones</th><th class="r">Clics</th><th class="r">Leads</th><th class="r">CPL</th>
+        </tr></thead>
+        <tbody>${paid.sort((a,b)=>(b.impressions||0)-(a.impressions||0)).map(p=>{
+          const sp=p.adSpend||0, ld=p.leads||0, cl=p.clicks||0, im=p.impressions||0;
+          const t=pc(p.platform);
+          return `<tr>
+            <td><div class="cap">${p.content||'Campaña'}</div>${p.postUrl?`<a class="post-link" href="${p.postUrl}" target="_blank">↗ Ver</a>`:''}</td>
+            <td><span class="plat-tag ${t.tag}">${t.ico} ${t.label}</span></td>
+            <td style="font-size:12px;color:var(--g600)">${fmtD(p.publishedAt)}</td>
+            ${nc(sp>0?sp:null)}
+            ${nc(im)}
+            ${nc(cl)}
+            ${nc(ld>0?ld:null)}
+            <td class="nr">${ld&&sp?'$'+fmt(Math.round(sp/ld)):'<span class="dim">—</span>'}</td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table></div>
+    </div>`;
+}
+
+/* ── INIT ── */
+async function init() {
+  gi('fd').textContent = new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'});
+  try {
+    gi('loadMsg').textContent = 'Cargando datos de ambas cuentas…';
+    const [p1, p2] = await Promise.all([
+      fetchPosts(CFG.key1,'key1').catch(()=>[]),
+      fetchPosts(CFG.key2,'key2').catch(()=>[]),
+    ]);
+    // Merge deduplicando por _id
+    const seen = new Set(p1.map(p=>p._id).filter(Boolean));
+    all = [...p1, ...p2.filter(p=>!p._id||!seen.has(p._id))];
+
+    if (!all.length) throw new Error('No se encontraron publicaciones. Verifica que las cuentas estén conectadas en Zernio.');
+
+    // Ajustar fechas al rango real
+    const ds = all.map(p=>(p.publishedAt||'').slice(0,10)).filter(Boolean).sort();
+    if (ds.length) { gi('dFrom').value=ds[0]; gi('dTo').value=ds[ds.length-1]; }
+
+    view = [...all];
+    gi('pInfo').textContent = `${view.length} publicaciones`;
+    gi('periodLabel').textContent = `${gi('dFrom').value} — ${gi('dTo').value}`;
+    activePreset = 'all';
+    buildPresets(ds[0]||'2026-01-01', ds[ds.length-1]||'2026-05-31');
+
+    gi('loadScreen').style.display = 'none';
+    gi('dash').style.display = 'block';
+
+    gi('cDot').className = 'conn-dot ok';
+    gi('cTxt').textContent = `✓ ${all.length} posts · KEY1+KEY2`;
+
+    renderAll();
+  } catch(e) {
+    gi('cDot').className='conn-dot err';
+    gi('cTxt').textContent='Error';
+    gi('loadScreen').innerHTML=`<div class="err-box"><b>No se pudo conectar</b>${e.message}</div>`;
+  }
+}
+
+init();
+</script>
+</body>
+</html>
